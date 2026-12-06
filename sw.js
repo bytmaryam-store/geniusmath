@@ -10,11 +10,11 @@ const ASSETS = [
   './zip.js',
   './pdf.min.mjs',
   './pdf.worker.min.mjs',
-  './pdf-lib.min.js',
+  './13-pdf-lib.min.js',
   './Cairo.ttf',
   './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png',
+  './14-icon-192.png',
+  './15-icon-512.png',
 ];
 
 self.addEventListener('install', (e) => {
