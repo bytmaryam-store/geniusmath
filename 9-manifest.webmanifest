@@ -1,0 +1,16 @@
+{
+  "name": "سلايدات الأسئلة",
+  "short_name": "سلايدات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f4f7",
+  "theme_color": "#12314f",
+  "description": "حوّل ملف أسئلتك PDF لسلايدات: سؤال في كل سلايد بمساحة للحل.",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
