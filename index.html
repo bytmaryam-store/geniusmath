@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12314f">
+<title>GeniusMath — سلايدات الأسئلة</title>
+<meta name="description" content="حوّل ملف أسئلتك PDF لسلايدات: سؤال في كل سلايد بمساحة للحل. كل حاجة على جهازك.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="14-icon-192.png">
+<link rel="apple-touch-icon" href="14-icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="bar">
+  <button class="icon-btn" id="btnBack" hidden aria-label="رجوع">›</button>
+  <div class="bar-title" id="barTitle">GeniusMath</div>
+  <button class="icon-btn" id="btnHome" aria-label="الرئيسية">⌂</button>
+</header>
+
+<main id="main">
+
+<!-- ===================== home ===================== -->
+<section class="screen" id="scr-home">
+  <div class="hero">
+    <h1>GeniusMath</h1>
+    <p>افتح ملف الأسئلة، والبرنامج يقترح حدود كل سؤال. تعدّل بصبعك، وتطلعلك سلايدات: سؤال في كل سلايد ومساحة تحته للحل.</p>
+  </div>
+
+  <label class="btn primary big" for="fileInput">افتح ملف PDF</label>
+  <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
+
+  <div class="card privacy">
+    <div class="pi" aria-hidden="true">🔒</div>
+    <div>
+      <b>ملفك بيفضل على جهازك.</b>
+      <p>كل حاجة بتتعالج جوه المتصفح. مفيش رفع لأي سيرفر، والملف مش بيخرج من الموبايل.</p>
+    </div>
+  </div>
+
+  <div class="card note">
+    <b>شغّال من غير نت</b>
+    <p>بعد أول فتح، البرنامج بيفتح ويشتغل من غير إنترنت.</p>
+  </div>
+
+  <p class="tiny">بيشتغل مع الـ PDF النص والـ PDF المصوّر (مسح ضوئي) الاتنين.</p>
+</section>
+
+<!-- ===================== adjust ===================== -->
+<section class="screen" id="scr-adjust">
+  <div class="pager">
+    <button class="pill" id="pgPrev">السابق</button>
+    <div class="pg-label">صفحة <span id="pgNow">١</span> من <span id="pgTotal">١</span></div>
+    <button class="pill" id="pgNext">التالي</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="pageCanvas"></canvas>
+    <div id="overlay"></div>
+    <div id="busy" class="busy" hidden><span class="spinner"></span></div>
+  </div>
+
+  <div class="hint" id="pageHint"></div>
+
+  <div class="row">
+    <button class="pill" id="btnExcludePage">استبعاد الصفحة</button>
+    <button class="pill" id="btnRedetect">اقترح تاني</button>
+  </div>
+
+  <div class="selbar" id="selBar" hidden>
+    <div class="selbar-title">السؤال المحدد</div>
+    <div class="row wrap">
+      <button class="pill" id="btnSplit">اقسم من نص</button>
+      <button class="pill" id="btnMergePrev">ادمج مع اللي قبله</button>
+      <button class="pill" id="btnMergeNext">ادمج مع اللي بعده</button>
+      <button class="pill" id="btnToggleInc">استبعد السؤال</button>
+      <button class="pill danger" id="btnDelete">امسح</button>
+    </div>
+  </div>
+
+  <div class="strip" id="strip"></div>
+
+  <div class="footerbar">
+    <div class="count"><b id="qCount">٠</b> سؤال جاهز</div>
+    <button class="btn primary" id="btnToFrame">الشكل والتصدير</button>
+  </div>
+</section>
+
+<!-- ===================== frame ===================== -->
+<section class="screen" id="scr-frame">
+  <h2 class="h2">شكل الشريحة</h2>
+  <div class="preview-wrap"><canvas id="preview"></canvas></div>
+
+  <div class="card form">
+    <label>حجم الشريحة
+      <select id="setSize">
+        <option value="16:9">شريحة 16:9</option>
+        <option value="4:3">شريحة 4:3</option>
+        <option value="a4l">A4 عرضي</option>
+        <option value="a4p">A4 طولي</option>
+      </select>
+    </label>
+
+    <label>مساحة الحل: <b id="lblWrite">٣٥٪</b> من الشريحة
+      <input type="range" id="setWrite" min="15" max="60" step="5">
+    </label>
+
+    <label>الهامش: <b id="lblMargin">١٠</b> مم
+      <input type="range" id="setMargin" min="4" max="22" step="1">
+    </label>
+
+    <label>العنوان (يمين)
+      <input type="text" id="setHeadR" placeholder="سلسلة العبقري">
+    </label>
+
+    <label>العنوان (شمال)
+      <input type="text" id="setHeadL" placeholder="مثال: الصف السادس — الترم الأول">
+    </label>
+
+    <label>الاسم في الفوتر
+      <input type="text" id="setFootName" placeholder="مستر أحمد شعبان الخولي">
+    </label>
+
+    <label>الرقم في الفوتر
+      <input type="text" id="setFootPhone" inputmode="tel" placeholder="01005290402">
+    </label>
+
+    <label class="switch"><input type="checkbox" id="setRules"> أسطر خفيفة في مساحة الحل</label>
+    <label class="switch"><input type="checkbox" id="setPageNo"> رقم الشريحة</label>
+  </div>
+
+  <div class="card form">
+    <div class="optrow">
+      <span class="optlabel">الصيغة</span>
+      <div class="seg-group">
+        <button class="segbtn on" data-fmt="both">PDF + صور</button>
+        <button class="segbtn" data-fmt="pdf">PDF</button>
+        <button class="segbtn" data-fmt="img">صور</button>
+      </div>
+    </div>
+    <div class="optrow">
+      <span class="optlabel">النطاق</span>
+      <div class="seg-group">
+        <button class="segbtn on" data-scope="all">الكل</button>
+        <button class="segbtn" data-scope="range">من - إلى</button>
+        <button class="segbtn" data-scope="pick">المختار</button>
+      </div>
+    </div>
+    <div id="rangeWrap" class="row" hidden>
+      <label class="rn">من <input type="number" id="rangeFrom" min="1" value="1"></label>
+      <label class="rn">إلى <input type="number" id="rangeTo" min="1" value="1"></label>
+    </div>
+    <div class="hint" id="scopeLine"></div>
+    <button class="btn ghost" id="pvToFrame">معاينة السلايدات</button>
+  </div>
+
+  <div class="footerbar">
+    <div class="count"><b id="qCount2">٠</b> سؤال جاهز</div>
+    <button class="btn primary" id="btnExport">ابدأ التصدير</button>
+  </div>
+</section>
+
+<!-- ===================== export ===================== -->
+<section class="screen" id="scr-preview">
+  <div class="pager">
+    <button class="pill" id="pvPrev">السابق</button>
+    <div class="pg-label" id="pvLabel">…</div>
+    <button class="pill" id="pvNext">التالي</button>
+  </div>
+
+  <div class="stage"><canvas id="pvCanvas"></canvas></div>
+
+  <div class="card form">
+    <label>حجم صورة السؤال: <b id="lblScale">١٠٠٪</b>
+      <input type="range" id="setScale" min="50" max="150" step="5" value="100">
+    </label>
+    <p class="tiny" style="text-align:right;margin:8px 0 0">اسحب الصورة بصبعك جوه الشريحة عشان تحرّكها.</p>
+    <div class="row wrap">
+      <button class="pill" id="pvReset">رجّع مكانها</button>
+      <button class="pill" id="pvAll">طبّق على الكل</button>
+      <button class="pill" id="pvPick">استبعد من التصدير</button>
+    </div>
+  </div>
+
+  <div class="strip" id="pvStrip"></div>
+
+  <div class="footerbar">
+    <div class="count"><b id="pvCount">٠</b> <span id="pvScope">الكل</span></div>
+    <button class="btn primary" id="pvToExport">تمام، التصدير</button>
+  </div>
+</section>
+
+<section class="screen" id="scr-export">
+  <h2 class="h2" id="expTitle">بجهّز السلايدات</h2>
+
+  <div class="progress" id="expProgressWrap"><div class="bar-fill" id="expProgress"></div></div>
+  <div class="hint" id="expStatus">…</div>
+
+  <div id="expDone" hidden>
+    <div class="card ok">
+      <b id="expSummary">السلايدات جاهزة</b>
+      <p id="expFiles"></p>
+    </div>
+    <a class="btn primary big" id="dlPdf" download>حمّل ملف السلايدات (PDF)</a>
+    <a class="btn ghost big" id="dlZip" download>حمّل الصور (ZIP)</a>
+    <div class="preview-wrap"><canvas id="expPreview"></canvas></div>
+    <button class="btn ghost wide" id="btnNewFile">افتح ملف تاني</button>
+  </div>
+</section>
+
+</main>
+
+<script src="pdf-lib.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
